@@ -1,0 +1,1604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Farming Assistant</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --green: #16834b;
+    --dark: #103b29;
+    --light: #eff8f1;
+    --text: #183c2a;
+    --muted: #75877b;
+    --border: #e2eee5;
+    --white: #ffffff;
+    --shadow: 0 12px 35px rgba(20, 65, 38, .07);
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'DM Sans', Arial, sans-serif;
+    color: #e8f5ed;
+    background: #06130f;
+}
+
+header {
+    max-width: 1200px;
+    margin: auto;
+    padding: 25px 28px;
+    border: 1px solid #28684e;
+    border-radius: 20px;
+    color: white;
+    background: linear-gradient(120deg, #103b29, #12613d, #16834b);
+    position: relative;
+    overflow: hidden;
+}
+
+header h1 {
+    font-family: 'Manrope', sans-serif;
+    font-size: clamp(23px, 3vw, 34px);
+    margin: 0 0 8px;
+    font-weight: 800;
+}
+
+header p {
+    margin: 0;
+    color: #d8f3e2;
+    font-size: 15px;
+}
+
+button {
+    border: 0;
+    padding: 13px 18px;
+    border-radius: 11px;
+    background: var(--green);
+    color: white;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+button:hover {
+    background: #105f38;
+    transform: translateY(-2px);
+}
+
+.container {
+    max-width: 1200px;
+    margin: 20px auto;
+    padding: 30px;
+    background: #0b1e17;
+    color: #e8f5ed;
+    border: 1px solid #1b4232;
+    border-radius: 22px;
+    animation: appear .3s ease;
+}
+
+@keyframes appear {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+h2 {
+    font-family: 'Manrope', sans-serif;
+    color: #65e7ba;
+    font-size: 25px;
+    margin: 0 0 10px;
+}
+
+h3 { font-family: 'Manrope', sans-serif; }
+
+p {
+    line-height: 1.7;
+    color: #a9cbbb;
+}
+
+label {
+    display: block;
+    margin-top: 19px;
+    margin-bottom: 7px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #a9cbbb;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #204735;
+    border-radius: 11px;
+    background: #071811;
+    color: white;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: .2s;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: #16834b;
+    box-shadow: 0 0 0 3px rgba(22,131,75,.1);
+}
+
+textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.main-button {
+    width: 100%;
+    margin-top: 17px;
+}
+
+.page { display: none; }
+.page.active { display: block; }
+
+#report, .result {
+    background: #071811;
+    border: 1px solid #204735;
+    padding: 22px;
+    margin-top: 20px;
+    border-radius: 15px;
+    white-space: pre-wrap;
+    line-height: 1.8;
+    color: #e8f5ed;
+}
+
+#chat {
+    height: 400px;
+    overflow-y: auto;
+    background: #071811;
+    border: 1px solid #204735;
+    padding: 18px;
+    border-radius: 16px;
+    margin: 20px 0;
+}
+
+.message {
+    max-width: 85%;
+    padding: 14px 17px;
+    margin: 12px 0;
+    border-radius: 15px;
+    white-space: pre-wrap;
+    line-height: 1.6;
+    font-size: 14px;
+}
+
+.farmer {
+    background: #174a35;
+    color: white;
+    margin-left: auto;
+    border-bottom-right-radius: 4px;
+}
+
+.ai {
+    background: #142b20;
+    color: #e8f5ed;
+    border: 1px solid #1b4232;
+    margin-right: auto;
+    border-bottom-left-radius: 4px;
+}
+
+#status, #chatStatus, #weatherStatus, #organicStatus {
+    text-align: center;
+    color: #65e7ba;
+    margin-top: 15px;
+    font-weight: 600;
+}
+
+.chat-input {
+    display: flex;
+    gap: 10px;
+}
+
+.chat-input input { flex: 1; }
+.chat-input button { min-width: 90px; }
+
+/* PREMIUM DASHBOARD */
+
+.dashboard-welcome {
+    padding: 32px;
+    border-radius: 22px;
+    color: white;
+    background: linear-gradient(120deg, #103b29, #12613d, #16834b);
+    margin: 25px 0;
+    position: relative;
+    overflow: hidden;
+}
+
+.dashboard-welcome h3 {
+    font-size: 27px;
+    margin: 0 0 10px;
+    color: white;
+}
+
+.dashboard-welcome p {
+    color: rgba(255,255,255,.87);
+    margin: 0;
+    max-width: 600px;
+}
+
+.dashboard-label {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    color: #83a995;
+    margin: 30px 0 14px;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin: 18px 0;
+}
+
+.dashboard-card {
+    padding: 23px;
+    border: 1px solid #1b4232;
+    border-radius: 18px;
+    background: #0d2419;
+    transition: .2s;
+    min-width: 0;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-4px);
+    border-color: #367958;
+}
+
+.dashboard-icon {
+    font-size: 27px;
+    margin-bottom: 14px;
+}
+
+.dashboard-card small {
+    display: block;
+    color: #a9cbbb;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.dashboard-card strong {
+    display: block;
+    color: white;
+    font-size: 19px;
+    overflow-wrap: anywhere;
+}
+
+.dashboard-card p {
+    color: #a9cbbb;
+    font-size: 12px;
+    margin-bottom: 0;
+}
+
+.dashboard-progress {
+    padding: 24px;
+    background: #0d2419;
+    border: 1px solid #1b4232;
+    border-radius: 18px;
+    margin: 20px 0;
+}
+
+.progress-track {
+    height: 11px;
+    background: #203c2e;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-top: 14px;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #19734b, #49b87b);
+    border-radius: 20px;
+    transition: width .4s;
+}
+
+.dashboard-actions {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.dashboard-actions button { min-height: 58px; }
+
+.dashboard-note {
+    padding: 20px;
+    margin-top: 23px;
+    border-radius: 15px;
+    background: #0d2419;
+    border: 1px solid #1b4232;
+    color: #e8f5ed;
+    line-height: 1.7;
+}
+
+/* SIDEBAR */
+
+.app-sidebar {
+    width: 300px;
+    position: fixed;
+    inset: 0 auto 0 0;
+    overflow-y: auto;
+    padding: 22px 15px;
+    background: #071711;
+    border-right: 1px solid #1b4232;
+    z-index: 20;
+}
+
+.app-brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 2px 9px 22px;
+    border-bottom: 1px solid #1b4232;
+}
+
+.brand-icon {
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    border: 1px solid #28684e;
+    border-radius: 14px;
+    background: #102d21;
+    color: #65e7ba;
+    font-size: 23px;
+}
+
+.app-brand h2 {
+    margin: 0;
+    color: white;
+    font-size: 17px;
+}
+
+.app-brand p {
+    margin: 4px 0 0;
+    color: #65e7ba;
+    font-size: 12px;
+}
+
+.sidebar-heading {
+    margin: 24px 11px 12px;
+    color: #83a995;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+}
+
+.sidebar-button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    margin: 5px 0;
+    padding: 13px 14px;
+    border: 1px solid transparent;
+    border-radius: 13px;
+    background: transparent;
+    color: #b9d4c4;
+    text-align: left;
+    font-size: 14px;
+}
+
+.sidebar-button span {
+    color: #526b5d;
+    font-size: 13px;
+}
+
+.sidebar-button:hover,
+.sidebar-button.active {
+    background: #102c20;
+    border-color: #28684e;
+    color: white;
+}
+
+.sidebar-button.active span { color: #65e7ba; }
+
+.sidebar-divider {
+    height: 1px;
+    background: #1b4232;
+    margin: 24px 0;
+}
+
+.sidebar-farm-item {
+    padding: 12px;
+    margin: 8px 7px;
+    border: 1px solid #1b382a;
+    border-radius: 11px;
+    background: #0a1b14;
+    color: white;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.sidebar-language,
+.sidebar-apikey {
+    margin-top: 18px;
+    padding: 15px;
+    border: 1px solid #24543f;
+    border-radius: 14px;
+    background: #0b2118;
+}
+
+.sidebar-language label,
+.sidebar-apikey label {
+    margin: 0 0 11px;
+    color: #65e7ba;
+    font-size: 12px;
+}
+
+.sidebar-language select,
+.sidebar-apikey input {
+    width: 100%;
+    margin: 0;
+    background: #071811;
+    color: white;
+    border-color: #24543f;
+    padding: 11px 12px;
+    font-size: 13px;
+}
+
+.apikey-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.apikey-actions button {
+    flex: 1;
+    padding: 9px 10px;
+    font-size: 12px;
+}
+
+.apikey-clear {
+    background: #142b20;
+    border: 1px solid #24543f !important;
+    color: #b9d4c4;
+}
+
+.apikey-clear:hover {
+    background: #1c3b2c;
+}
+
+.apikey-status {
+    margin-top: 8px;
+    font-size: 12px;
+    color: #83a995;
+}
+
+.main-workspace {
+    min-height: 100vh;
+    margin-left: 300px;
+    padding: 25px clamp(16px, 3vw, 45px);
+}
+
+.main-workspace > header {
+    max-width: 1200px;
+    margin: 0 auto 22px;
+}
+
+.main-workspace .container {
+    max-width: 1200px;
+    margin: 20px auto;
+}
+
+@media (max-width: 850px) {
+    .app-sidebar { width: 245px; }
+    .main-workspace { margin-left: 245px; padding: 18px; }
+    .dashboard-grid { grid-template-columns: repeat(2, 1fr); }
+    .dashboard-actions { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 650px) {
+    .app-sidebar {
+        position: relative;
+        width: 100%;
+        max-height: none;
+        border-right: 0;
+        border-bottom: 1px solid #1b4232;
+    }
+
+    .sidebar-button {
+        display: inline-flex;
+        width: 48%;
+        vertical-align: top;
+        font-size: 12px;
+        padding: 11px 8px;
+    }
+
+    .main-workspace {
+        margin-left: 0;
+        padding: 12px;
+    }
+
+    .main-workspace > header { padding: 22px 18px; }
+    .container { padding: 20px; }
+    .dashboard-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .dashboard-card { padding: 15px; }
+    .dashboard-card strong { font-size: 16px; }
+    .dashboard-welcome { padding: 23px; }
+    .dashboard-actions { grid-template-columns: 1fr; }
+    .chat-input { flex-direction: column; }
+    .chat-input button { width: 100%; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- LEFT SIDEBAR -->
+
+<aside class="app-sidebar">
+
+    <div class="app-brand">
+        <div class="brand-icon">🌿</div>
+        <div>
+            <h2>AI FARMING</h2>
+            <p>Agri-Intelligence OS</p>
+        </div>
+    </div>
+
+    <div class="sidebar-heading">WORKSPACE</div>
+
+    <button class="sidebar-button active" onclick="showTab('dashboardPage', this)">
+        <span>●</span> Overview
+    </button>
+
+    <button class="sidebar-button" onclick="showTab('reportPage', this)">
+        <span>●</span> Farm Profile &amp; Report
+    </button>
+
+    <button class="sidebar-button" onclick="showTab('chatPage', this)">
+        <span>●</span> Ask AI
+    </button>
+
+    <button class="sidebar-button" onclick="showTab('weatherPage', this)">
+        <span>●</span> Weather
+    </button>
+
+    <button class="sidebar-button" onclick="showTab('organicPage', this)">
+        <span>●</span> Organic Solutions
+    </button>
+
+    <div class="sidebar-divider"></div>
+
+    <div class="sidebar-heading">YOUR FARM</div>
+
+    <div class="sidebar-farm-item">🌾 <span id="sideCrop">Not entered</span></div>
+    <div class="sidebar-farm-item">📍 <span id="sideLocation">Not entered</span></div>
+    <div class="sidebar-farm-item">🌍 <span id="sideSoil">Not entered</span></div>
+
+    <div class="sidebar-language">
+        <label for="language">🌐 PREFERRED LANGUAGE</label>
+        <select id="language" onchange="handleLanguageChange()">
+            <option value="English">English</option>
+            <option value="Hindi">Hindi</option>
+            <option value="Kannada">Kannada</option>
+            <option value="Telugu">Telugu</option>
+            <option value="Tamil">Tamil</option>
+            <option value="Malayalam">Malayalam</option>
+            <option value="Marathi">Marathi</option>
+        </select>
+    </div>
+
+    <div class="sidebar-apikey">
+        <label for="apiKeyInput">🔑 GEMINI API KEY</label>
+        <input
+            type="password"
+            id="apiKeyInput"
+            placeholder="Paste your Gemini API key..."
+            onchange="saveApiKey()"
+        >
+        <div class="apikey-actions">
+            <button type="button" onclick="saveApiKey()">Save Key</button>
+            <button type="button" class="apikey-clear" onclick="clearApiKey()">Clear</button>
+        </div>
+        <div class="apikey-status" id="apiKeyStatus">No API key saved</div>
+    </div>
+
+</aside>
+
+
+<!-- MAIN WORKSPACE -->
+
+<div class="main-workspace">
+
+<header>
+    <h1>🌱 AI FARMING ASSISTANT</h1>
+    <p>Smarter decisions. Healthier soil. Better harvests.</p>
+</header>
+
+
+<!-- DASHBOARD -->
+
+<div class="container page active" id="dashboardPage">
+
+    <h2>🏡 Farmer Dashboard</h2>
+    <p>Your personal farming control centre.</p>
+
+    <div class="dashboard-welcome">
+        <h3>🌱 Welcome, Farmer!</h3>
+        <p>Your farm information, farming insights and important details are all in one place.</p>
+    </div>
+
+    <div class="dashboard-label">FARM OVERVIEW</div>
+
+    <div class="dashboard-grid">
+
+        <div class="dashboard-card">
+            <div class="dashboard-icon">🌾</div>
+            <small>Current Crop</small>
+            <strong id="dashCrop">Not entered</strong>
+            <p>Your farming crop</p>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="dashboard-icon">📍</div>
+            <small>Farm Location</small>
+            <strong id="dashLocation">Not entered</strong>
+            <p>Your farming region</p>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="dashboard-icon">🌍</div>
+            <small>Soil Type</small>
+            <strong id="dashSoil">Not entered</strong>
+            <p>Your soil condition</p>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="dashboard-icon">💰</div>
+            <small>Farming Budget</small>
+            <strong id="dashBudget">Not entered</strong>
+            <p>Your available budget</p>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="dashboard-icon">💧</div>
+            <small>Water Availability</small>
+            <strong id="dashWater">Not entered</strong>
+            <p>Your water resources</p>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="dashboard-icon">☀️</div>
+            <small>Sunlight</small>
+            <strong id="dashSunlight">Not entered</strong>
+            <p>Sunlight conditions</p>
+        </div>
+
+    </div>
+
+    <div class="dashboard-label">FARM PROFILE</div>
+
+    <div class="dashboard-progress">
+        <strong>Profile Completion</strong>
+        <p id="completionText">Complete your farmer information to get started.</p>
+
+        <div class="progress-track">
+            <div class="progress-fill" id="completionBar" style="width:0%"></div>
+        </div>
+    </div>
+
+    <div class="dashboard-label">QUICK ACTIONS</div>
+
+    <div class="dashboard-actions">
+        <button onclick="showTab('reportPage')">📊 Generate Farm Report</button>
+        <button onclick="showTab('chatPage')">💬 Ask Farming AI</button>
+        <button onclick="showTab('weatherPage')">🌤 Check Weather</button>
+        <button onclick="showTab('organicPage')">🌿 Organic Solutions</button>
+    </div>
+
+    <div class="dashboard-note">
+        🌱 <strong>Smart Farming Tip</strong>
+        <p>Keep your farm information updated to receive more relevant AI recommendations.</p>
+    </div>
+
+    <button class="main-button" onclick="updateDashboard()">🔄 Refresh Dashboard</button>
+
+</div>
+
+
+<!-- FARM REPORT PAGE -->
+
+<div class="container page" id="reportPage">
+
+    <h2>👨‍🌾 Farmer Information</h2>
+    <p>Enter your farm details to receive personalised farming recommendations.</p>
+
+    <label>Farming Style</label>
+    <select id="style">
+        <option>Seasonal Crops</option>
+        <option>Permanent Trees</option>
+    </select>
+
+    <label>Previous Crop / Existing Trees</label>
+    <input id="crop" placeholder="Enter crop or tree name">
+
+    <label>Soil Colour and Texture</label>
+    <input id="soil" placeholder="Example: Red clay soil">
+
+    <label>Water Drainage</label>
+    <select id="drainage">
+        <option>Quickly</option>
+        <option>Slowly</option>
+        <option>Water remains on soil</option>
+        <option>I don't know</option>
+    </select>
+
+    <label>Village / City / Region</label>
+    <input id="location" placeholder="Enter your location">
+
+    <label>Water Availability</label>
+    <select id="water">
+        <option>Throughout the year</option>
+        <option>Only seasonally</option>
+        <option>Limited / irregular</option>
+    </select>
+
+    <label>Sunlight</label>
+    <select id="sunlight">
+        <option>Full sunlight</option>
+        <option>Partial sunlight</option>
+        <option>Mostly shade</option>
+    </select>
+
+    <label>Main Irrigation Source</label>
+    <input id="source" placeholder="Example: Borewell, canal">
+
+    <label>Other Farming Concerns</label>
+    <textarea id="concerns" placeholder="Enter concerns or None"></textarea>
+
+    <label>Farming Budget (₹)</label>
+    <input id="budget" type="number" placeholder="Enter your budget">
+
+    <button class="main-button" onclick="saveFarm()">💾 Save Farmer Information</button>
+    <button class="main-button" onclick="generateReport()">🌱 Generate Farming Report</button>
+
+    <p id="status"></p>
+    <div id="report"></div>
+
+</div>
+
+
+<!-- AI CHAT PAGE -->
+
+<div class="container page" id="chatPage">
+
+    <h2>💬 Ask Your Farming AI</h2>
+    <p>Ask anything about farming, crops, soil, irrigation and diseases!</p>
+
+    <div id="chat">
+        <div class="message ai">
+            🌱 Hello Farmer!
+
+            I am your AI farming assistant.
+
+            Ask me any farming-related question!
+        </div>
+    </div>
+
+    <p id="chatStatus"></p>
+
+    <div class="chat-input">
+        <input id="question" placeholder="Ask your farming question..." onkeydown="if(event.key === 'Enter') askAI()">
+        <button onclick="askAI()">Send</button>
+    </div>
+
+</div>
+
+
+<!-- WEATHER PAGE -->
+
+<div class="container page" id="weatherPage">
+
+    <h2>🌤 Weather Information</h2>
+    <p>Check the weather conditions for your farming location.</p>
+
+    <button class="main-button" onclick="getWeather()">🌦 Check Local Weather</button>
+
+    <p id="weatherStatus"></p>
+    <div class="result" id="weatherResult"></div>
+
+</div>
+
+
+<!-- ORGANIC SOLUTIONS PAGE -->
+
+<div class="container page" id="organicPage">
+
+    <h2>🌿 Organic Farming Solutions</h2>
+    <p>Get natural farming suggestions based on your crop, soil and budget.</p>
+
+    <button class="main-button" onclick="getOrganicAdvice()">🌱 Get Organic Solutions</button>
+
+    <p id="organicStatus"></p>
+    <div class="result" id="organicResult"></div>
+
+</div>
+
+</div><!-- END MAIN WORKSPACE -->
+
+
+<script>
+
+// GEMINI API KEY MANAGEMENT
+
+function getApiKey() {
+    const inputVal = document.getElementById("apiKeyInput").value.trim();
+    if (inputVal) return inputVal;
+    return (localStorage.getItem("geminiApiKey") || "").trim();
+}
+
+function getApiURL() {
+    return "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(getApiKey());
+}
+
+function saveApiKey() {
+    const key = document.getElementById("apiKeyInput").value.trim();
+    const statusEl = document.getElementById("apiKeyStatus");
+    if (!key) {
+        statusEl.innerText = "Please paste an API key first";
+        return;
+    }
+    localStorage.setItem("geminiApiKey", key);
+    statusEl.innerText = "✅ API key saved";
+}
+
+function clearApiKey() {
+    document.getElementById("apiKeyInput").value = "";
+    localStorage.removeItem("geminiApiKey");
+    document.getElementById("apiKeyStatus").innerText = "API key cleared";
+}
+
+function loadApiKey() {
+    const savedKey = localStorage.getItem("geminiApiKey") || "";
+    if (savedKey) {
+        document.getElementById("apiKeyInput").value = savedKey;
+        document.getElementById("apiKeyStatus").innerText = "✅ API key loaded";
+    }
+}
+
+
+// SWITCH TABS
+
+function showTab(tabName, button) {
+
+    document.querySelectorAll(".page").forEach(page => {
+        page.classList.remove("active");
+    });
+
+    document.getElementById(tabName).classList.add("active");
+
+    document.querySelectorAll(".app-sidebar .sidebar-button").forEach(btn => {
+        btn.classList.remove("active");
+    });
+
+    if (button) {
+        button.classList.add("active");
+    } else {
+        const tabButton = document.querySelector(
+            `.app-sidebar button[onclick*="${tabName}"]`
+        );
+
+        if (tabButton) tabButton.classList.add("active");
+    }
+
+    if (tabName === "dashboardPage") {
+        updateDashboard();
+    }
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+
+// GET FARM INFORMATION
+
+function getFarmDetails() {
+
+    return `
+    Farming Style: ${document.getElementById("style").value}
+    Crop / Trees: ${document.getElementById("crop").value}
+    Soil: ${document.getElementById("soil").value}
+    Location: ${document.getElementById("location").value}
+    Water Drainage: ${document.getElementById("drainage").value}
+    Water Availability: ${document.getElementById("water").value}
+    Sunlight: ${document.getElementById("sunlight").value}
+    Irrigation Source: ${document.getElementById("source").value}
+    Other Concerns: ${document.getElementById("concerns").value}
+    Budget: ₹${document.getElementById("budget").value}
+    Preferred Language: ${document.getElementById("language").value}
+    `;
+}
+
+
+// SAVE FARM INFORMATION
+
+function saveFarm() {
+
+    const details = {
+        style: document.getElementById("style").value,
+        crop: document.getElementById("crop").value,
+        soil: document.getElementById("soil").value,
+        drainage: document.getElementById("drainage").value,
+        location: document.getElementById("location").value,
+        water: document.getElementById("water").value,
+        sunlight: document.getElementById("sunlight").value,
+        source: document.getElementById("source").value,
+        concerns: document.getElementById("concerns").value,
+        budget: document.getElementById("budget").value,
+        language: document.getElementById("language").value
+    };
+
+    localStorage.setItem("farmData", JSON.stringify(details));
+
+    document.getElementById("status").innerText =
+        "✅ Farmer information saved successfully!";
+
+    updateDashboard();
+}
+
+
+// LOAD FARM INFORMATION
+
+function loadFarm() {
+
+    const saved = localStorage.getItem("farmData");
+
+    if (!saved) return;
+
+    try {
+
+        const data = JSON.parse(saved);
+
+        Object.keys(data).forEach(key => {
+
+            if (key === "language") return;
+
+            const element = document.getElementById(key);
+
+            if (element) {
+                element.value = data[key];
+            }
+
+        });
+
+    } catch (error) {
+        console.error("Could not load saved farm information:", error);
+    }
+
+    updateDashboard();
+}
+
+
+// UPDATE DASHBOARD
+
+function updateDashboard() {
+
+    const crop = document.getElementById("crop").value;
+    const location = document.getElementById("location").value;
+    const budget = document.getElementById("budget").value;
+    const soil = document.getElementById("soil").value;
+    const water = document.getElementById("water").value;
+    const sunlight = document.getElementById("sunlight").value;
+
+    document.getElementById("dashCrop").innerText =
+        crop || "Not entered";
+
+    document.getElementById("dashLocation").innerText =
+        location || "Not entered";
+
+    document.getElementById("dashSoil").innerText =
+        soil || "Not entered";
+
+    document.getElementById("dashBudget").innerText =
+        budget ? "₹" + Number(budget).toLocaleString("en-IN") : "Not entered";
+
+    document.getElementById("dashWater").innerText =
+        water || "Not entered";
+
+    document.getElementById("dashSunlight").innerText =
+        sunlight || "Not entered";
+
+    document.getElementById("sideCrop").innerText = crop || "Not entered";
+    document.getElementById("sideLocation").innerText = location || "Not entered";
+    document.getElementById("sideSoil").innerText = soil || "Not entered";
+
+    const fields = [
+        document.getElementById("crop").value,
+        document.getElementById("soil").value,
+        document.getElementById("location").value,
+        document.getElementById("source").value,
+        document.getElementById("concerns").value,
+        document.getElementById("budget").value
+    ];
+
+    const completed = fields.filter(
+        value => value.trim() !== ""
+    ).length;
+
+    const percentage = Math.round(
+        (completed / fields.length) * 100
+    );
+
+    document.getElementById("completionBar").style.width =
+        percentage + "%";
+
+    document.getElementById("completionText").innerText =
+        percentage + "% of your farming profile completed.";
+}
+
+
+// GEMINI API FUNCTION
+
+async function getAIResponse(prompt) {
+
+    const key = getApiKey();
+    if (!key) {
+        throw new Error("Please paste and save your Gemini API key in the sidebar.");
+    }
+
+    const response = await fetch(getApiURL(), {
+
+        method: "POST",
+
+        headers: {
+            "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+            contents: [{
+                parts: [{
+                    text: prompt
+                }]
+            }]
+        })
+
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+        throw new Error(result.error?.message || "Request failed");
+    }
+
+    return result.candidates[0].content.parts[0].text;
+}
+
+
+// WEBSITE LANGUAGE TRANSLATION
+
+let originalTexts = [];
+let originalPlaceholders = [];
+
+function collectOriginalTexts() {
+
+    const walker = document.createTreeWalker(
+        document.body,
+        NodeFilter.SHOW_TEXT
+    );
+
+    let node;
+
+    while (node = walker.nextNode()) {
+
+        const parent = node.parentElement;
+
+        if (!parent || parent.closest("script, style")) continue;
+        if (parent.closest("#language, .sidebar-apikey")) continue;
+
+        if (parent.closest(
+            "#report, #chatStatus, #status, #weatherStatus, #organicStatus, #weatherResult, #organicResult, #sideCrop, #sideLocation, #sideSoil, #dashCrop, #dashLocation, #dashSoil, #dashBudget, #dashWater, #dashSunlight, #apiKeyStatus"
+        )) continue;
+
+        if (node.nodeValue.trim() !== "") {
+
+            originalTexts.push({
+                node: node,
+                text: node.nodeValue
+            });
+
+            if (parent.tagName === "OPTION") {
+                parent.value = node.nodeValue.trim();
+            }
+        }
+    }
+
+    document.querySelectorAll(
+        "input[placeholder], textarea[placeholder]"
+    ).forEach(element => {
+
+        if (element.closest(".sidebar-apikey")) return;
+
+        originalPlaceholders.push({
+            element: element,
+            text: element.placeholder
+        });
+
+    });
+}
+
+
+async function translateWholeWebsite(language) {
+
+    if (language === "English") {
+
+        originalTexts.forEach(item => {
+            item.node.nodeValue = item.text;
+        });
+
+        originalPlaceholders.forEach(item => {
+            item.element.placeholder = item.text;
+        });
+
+        return;
+    }
+
+    if (!getApiKey()) {
+        alert("Please paste your Gemini API key in the sidebar first so translation can work.");
+        return;
+    }
+
+    const allTexts = [
+        ...originalTexts.map(item => item.text),
+        ...originalPlaceholders.map(item => item.text)
+    ];
+
+    try {
+
+        const translations = [];
+
+        for (let i = 0; i < allTexts.length; i += 20) {
+
+            const chunk = allTexts.slice(i, i + 20);
+
+            const prompt = `
+Translate these website texts into ${language}.
+
+Return ONLY a valid JSON array of translated strings.
+Keep exactly ${chunk.length} items in the same order.
+
+${JSON.stringify(chunk)}
+`;
+
+            const response = await fetch(getApiURL(), {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    contents: [{
+                        parts: [{ text: prompt }]
+                    }],
+                    generationConfig: {
+                        responseMimeType: "application/json"
+                    }
+                })
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    result.error?.message || "Gemini API request failed"
+                );
+            }
+
+            const answer =
+                result.candidates[0].content.parts[0].text;
+
+            const cleaned = answer
+                .replace(/```json/g, "")
+                .replace(/```/g, "")
+                .trim();
+
+            const translated = JSON.parse(cleaned);
+
+            if (
+                !Array.isArray(translated) ||
+                translated.length !== chunk.length
+            ) {
+                throw new Error("Invalid translation response");
+            }
+
+            translations.push(...translated);
+        }
+
+        originalTexts.forEach((item, index) => {
+            item.node.nodeValue = translations[index];
+        });
+
+        originalPlaceholders.forEach((item, index) => {
+            item.element.placeholder =
+                translations[originalTexts.length + index];
+        });
+
+    }
+
+    catch(error) {
+
+        console.error("Translation error:", error);
+
+        alert("Translation failed: " + error.message);
+
+    }
+}
+
+
+async function handleLanguageChange() {
+
+    const language = document.getElementById("language").value;
+
+    localStorage.setItem("preferredLanguage", language);
+
+    await translateWholeWebsite(language);
+}
+
+
+// GENERATE FARMING REPORT
+
+async function generateReport() {
+
+    const details = getFarmDetails();
+
+    if (
+        !document.getElementById("crop").value ||
+        !document.getElementById("soil").value ||
+        !document.getElementById("location").value ||
+        !document.getElementById("source").value ||
+        !document.getElementById("concerns").value
+    ) {
+        alert("Please fill in all information!");
+        return;
+    }
+
+    document.getElementById("status").innerText =
+        "⏳ Generating your farming report...";
+
+    document.getElementById("report").innerText = "";
+
+    const language = document.getElementById("language").value;
+
+    const prompt = `
+You are a professional agricultural advisor.
+
+Analyse this farmer's information:
+
+${details}
+
+Give a short and practical farming report.
+
+Answer in ${language}.
+
+Use simple language and short bullet points.
+Maximum 3 bullet points per section.
+
+Include these sections:
+
+🌱 1. SOIL HEALTH ANALYSIS
+🌾 2. NEXT FARMING STRATEGY
+🚜 3. CULTIVATION PROCEDURES
+🍃 4. NATURAL SOLUTIONS
+⚠️ 5. FARMER ALERTS
+
+Do not invent weather information or exact soil nutrient levels.
+`;
+
+    try {
+
+        const answer = await getAIResponse(prompt);
+
+        document.getElementById("report").innerText = answer;
+
+        document.getElementById("status").innerText =
+            "✅ Report generated successfully!";
+
+    }
+
+    catch(error) {
+
+        document.getElementById("status").innerText =
+            "❌ Error generating report";
+
+        document.getElementById("report").innerText =
+            error.message;
+
+    }
+}
+
+
+// CHAT HISTORY
+
+let chatHistory = [];
+
+
+// ASK FARMING AI
+
+async function askAI() {
+
+    if (!getApiKey()) {
+        alert("Please paste and save your Gemini API key in the sidebar first.");
+        return;
+    }
+
+    const questionBox = document.getElementById("question");
+    const question = questionBox.value.trim();
+
+    if (!question) return;
+
+    const status = document.getElementById("chatStatus");
+
+    addMessage(question, "farmer");
+
+    questionBox.value = "";
+
+    status.innerText = "⏳ AI is thinking...";
+
+    const farmDetails = getFarmDetails();
+    const language = document.getElementById("language").value;
+
+    const fullQuestion = `
+You are a professional AI agricultural advisor.
+
+Help the farmer with their farming questions.
+
+FARMER INFORMATION:
+${farmDetails}
+
+IMPORTANT:
+- Give short and clear answers.
+- Answer in ${language}.
+- Use bullet points when useful.
+- Give practical farming advice.
+- Consider the farmer's location and soil.
+- Consider the farmer's budget.
+- Never invent weather information.
+- If information is insufficient, ask follow-up questions.
+- Do not recommend unsafe chemical use.
+
+FARMER QUESTION:
+${question}
+`;
+
+    chatHistory.push({
+        role: "user",
+        parts: [{ text: fullQuestion }]
+    });
+
+    try {
+
+        const response = await fetch(getApiURL(), {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                contents: chatHistory
+            })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error?.message || "Request failed");
+        }
+
+        const answer =
+            result.candidates[0].content.parts[0].text;
+
+        chatHistory.push({
+            role: "model",
+            parts: [{ text: answer }]
+        });
+
+        addMessage(answer, "ai");
+
+        status.innerText = "✅ Answer received!";
+
+    }
+
+    catch(error) {
+
+        chatHistory.pop();
+
+        status.innerText = "❌ Something went wrong.";
+
+        addMessage(error.message, "ai");
+
+    }
+}
+
+
+// DISPLAY CHAT MESSAGES
+
+function addMessage(text, sender) {
+
+    const chat = document.getElementById("chat");
+    const message = document.createElement("div");
+
+    message.className = "message " + sender;
+    message.innerText = text;
+
+    chat.appendChild(message);
+    chat.scrollTop = chat.scrollHeight;
+}
+
+
+// WEATHER INFORMATION
+
+async function getWeather() {
+
+    const location = document.getElementById("location").value.trim();
+    const status = document.getElementById("weatherStatus");
+    const resultBox = document.getElementById("weatherResult");
+
+    if (!location) {
+        status.innerText = "Please enter your farming location first.";
+        return;
+    }
+
+    status.innerText = "⏳ Checking weather...";
+    resultBox.innerText = "";
+
+    try {
+
+        const geoURL =
+        "https://geocoding-api.open-meteo.com/v1/search?name=" +
+        encodeURIComponent(location) +
+        "&count=1&language=en&format=json";
+
+        const geoResponse = await fetch(geoURL);
+        const geoData = await geoResponse.json();
+
+        if (!geoData.results || geoData.results.length === 0) {
+            throw new Error("Location not found. Check the location name.");
+        }
+
+        const place = geoData.results[0];
+
+        const weatherURL =
+        `https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=3`;
+
+        const weatherResponse = await fetch(weatherURL);
+        const weatherData = await weatherResponse.json();
+
+        const current = weatherData.current;
+        const daily = weatherData.daily;
+
+        resultBox.innerText = `
+🌤 WEATHER REPORT
+
+📍 Location: ${place.name}, ${place.country}
+
+🌡 Temperature: ${current.temperature_2m}°C
+
+💧 Humidity: ${current.relative_humidity_2m}%
+
+🌧 Precipitation: ${current.precipitation} mm
+
+💨 Wind Speed: ${current.wind_speed_10m} km/h
+
+----------------------------
+
+📅 THREE-DAY FORECAST
+
+Today:
+Maximum: ${daily.temperature_2m_max[0]}°C
+Minimum: ${daily.temperature_2m_min[0]}°C
+Rain Probability: ${daily.precipitation_probability_max[0]}%
+
+Tomorrow:
+Maximum: ${daily.temperature_2m_max[1]}°C
+Minimum: ${daily.temperature_2m_min[1]}°C
+Rain Probability: ${daily.precipitation_probability_max[1]}%
+
+Day 3:
+Maximum: ${daily.temperature_2m_max[2]}°C
+Minimum: ${daily.temperature_2m_min[2]}°C
+Rain Probability: ${daily.precipitation_probability_max[2]}%
+        `;
+
+        status.innerText = "✅ Weather information received!";
+
+    }
+
+    catch(error) {
+
+        status.innerText = "❌ Unable to get weather information.";
+        resultBox.innerText = error.message;
+
+    }
+}
+
+
+// ORGANIC SOLUTIONS
+
+async function getOrganicAdvice() {
+
+    const details = getFarmDetails();
+    const status = document.getElementById("organicStatus");
+    const resultBox = document.getElementById("organicResult");
+
+    status.innerText = "⏳ Finding organic farming solutions...";
+    resultBox.innerText = "";
+
+    const language = document.getElementById("language").value;
+    const budget = document.getElementById("budget").value;
+
+    const prompt = `
+You are an expert organic farming advisor.
+
+FARMER INFORMATION:
+${details}
+
+The farmer's budget is ₹${budget || "Not specified"}.
+
+Suggest suitable organic farming solutions.
+
+IMPORTANT:
+- Answer in ${language}.
+- Keep the answer short and clear.
+- Use bullet points.
+- Suggest affordable organic fertilizers and natural methods.
+- Consider the farmer's crop and soil.
+- Respect the farmer's budget.
+- Suggest options suitable for the available budget.
+- Mention approximate prices only when reasonably known.
+- Do not invent product prices or availability.
+- Explain what each suggestion is useful for.
+- Do not recommend unsafe chemical mixtures.
+
+Include:
+
+1. Organic fertilizers
+2. Natural pest management
+3. Soil improvement methods
+4. Affordable suggestions within the budget
+`;
+
+    try {
+
+        const answer = await getAIResponse(prompt);
+
+        resultBox.innerText = answer;
+        status.innerText = "✅ Organic solutions generated!";
+
+    }
+
+    catch(error) {
+
+        status.innerText = "❌ Unable to get organic solutions.";
+        resultBox.innerText = error.message;
+
+    }
+}
+
+
+// START WEBSITE
+
+loadApiKey();
+collectOriginalTexts();
+loadFarm();
+
+const savedLanguage = localStorage.getItem("preferredLanguage");
+
+if (savedLanguage) {
+    document.getElementById("language").value = savedLanguage;
+    translateWholeWebsite(savedLanguage);
+}
+
+</script>
+
+</body>
+</html>
